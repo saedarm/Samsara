@@ -175,7 +175,7 @@ Delete its folder and take its name out of that same list. Keep at least one pre
 cargo run --release
 ```
 
-A window opens and a random preset starts morphing into your face.
+A window opens on the main menu, with a random preset morphing behind it. Click **watch the presets** or press Space to start.
 
 **Always use `--release`.** A debug build works but runs far slower, since the solver does a lot of math.
 
@@ -190,16 +190,94 @@ You can copy that one file anywhere and double-click it. Everything (the face, t
 
 ## 5. Use the app
 
-### The toolbar (top of the window)
+### The main menu
+
+`cargo run --release` opens on the main menu. A preset plays behind it on a loop, morphing back and forth.
+
+| Button | What it does |
+|---|---|
+| **▶ watch the presets** | Closes the menu and replays the current preset. |
+| **🖼 reincarnate an image** | Pick any image and turn it into your face (walkthrough below). |
+| **✏ draw something** | Draw, and watch it rearrange into your face live. Desktop only. |
+| **🎲 surprise me** | Loads a random preset with a random mood. |
+| **⚙ tuning & options** | Opens the tuning panel (below). |
+| **⌨ controls** | Shows the keyboard shortcuts. |
+| **✖ quit** | Closes the app. |
+
+Press **Esc** at any time to bring the menu back. If you'd rather skip it on startup, untick "open on the main menu" in the tuning panel.
+
+### Keyboard shortcuts
+
+| Key | Action |
+|---|---|
+| `Esc` | Main menu. If the tuning panel or controls list is open, Esc closes that first. |
+| `Space` | Replay |
+| `R` | Flip direction (same as the reverse checkbox) |
+| `E` | Explode: blast every pixel outward, then watch them find their way home |
+| `S` | Shuffle: jump to a random preset |
+| `←` / `→` | Previous / next preset |
+| `1`–`8` | Switch mood (see below) |
+| `T` | Tuning panel |
+| `H` or `F1` | Controls list |
+| `F11` | Fullscreen (desktop) |
+
+Shortcuts are switched off while you're typing in a field, while the reincarnation settings window is open, while a GIF is recording and in drawing mode. Drawing mode uses the number keys for colors.
+
+### The tuning panel
+
+Open it with **T**, the **⚙ tuning** button in the toolbar, or from the menu. Every change applies live while the animation runs, and the settings are saved between runs.
+
+**Moods** are one-click combinations of the motion settings:
+
+| # | Mood | What it looks like |
+|---|---|---|
+| 1 | classic | The original obamify motion |
+| 2 | slow-mo | The same motion at about half speed |
+| 3 | warp | Triple speed |
+| 4 | snap | Pixels yank straight into place, done in about 8 seconds |
+| 5 | honey | Thick and slow; everything flows together |
+| 6 | swarm | Flocks of pixels that never quite sit still |
+| 7 | lazy | Pixels wander over when they feel like it |
+| 8 | chaos | The face forms, but vibrates the whole time |
+
+**Motion sliders.** When the sliders don't match any mood, the mood shows as "custom."
+
+| Slider | Range | What it does |
+|---|---|---|
+| speed | 0.1–4 | Physics steps per frame. 1 is normal, 0.5 is half speed. GIFs follow this setting too. |
+| pull strength | 0.1–4 | How hard each pixel is dragged toward its spot in the face. |
+| glide | 0.80–0.995 | How much speed a pixel keeps from one step to the next. Higher gives long, floaty glides that overshoot; lower makes motion stop quickly. |
+| top speed | 1–30 | The fastest a pixel may move per step. Low values look like a slow migration. |
+| personal space | 0.3–2 | How far apart pixels try to stay while flying. High values make the image puff up mid-flight. |
+| flocking | 0–1 | How much each pixel copies its neighbors' direction. High values make streams and swirls. |
+| chaos | 0–2 | A random shove on every pixel, every step. Above 0, the face never fully sits still. |
+
+The buttons under the sliders: **replay**, **explode**, and **reset motion**, which puts the sliders back to classic.
+
+**Playback** decides what happens when the face finishes forming:
+
+- **stop**: stay on the finished face. This is the original behavior.
+- **loop**: replay the same transformation.
+- **ping-pong**: play it backwards, then forwards, forever. Good for leaving on a second monitor.
+- **shuffle presets**: move to a random preset each time.
+
+**hold the face** sets how many seconds the finished face stays on screen before the next loop starts.
+
+**New image defaults** are the starting resolution, proximity importance and algorithm for "reincarnate new image," so you don't have to set them every time. You can still change them per image in the reincarnation settings window.
+
+**App:** "open on the main menu," a fullscreen toggle and **reset all tuning**.
+
+### The toolbar (top of the window, when the menu is closed)
 
 | Control | What it does |
 |---|---|
-| **Preset list** | Switch between the built-in presets and any you've made. The small **x** next to a preset deletes it; it only appears once you have more than five presets. |
-| **play transformation** | Replays the morph from the start. |
-| **reverse** checkbox | Plays it backwards, so your face breaks apart into the original image. |
-| **save gif** / **save reverse gif** | Records the current animation to a GIF. The files are named `samsara_<name>.gif` and `samsara_reverse_<name>.gif`. |
+| **play transformation** | Replays the morph from the start (Space). |
+| **reverse** checkbox | Plays it backwards, so your face breaks apart into the original image (R). |
+| **save gif** / **save reverse gif** | Records the current animation to a GIF. The files are named `samsara_<name>.gif` and `samsara_reverse_<name>.gif`. The current speed and mood are recorded too. |
+| **choose preset** | Switch between presets. The small **x** next to a preset deletes it; it only appears once you have more than five presets. |
 | **reincarnate new image** | Turns your own image into your face. This button glows until you've used it once. |
-| **✏ (drawing mode)** | Draw something yourself and watch it turn into your face live. Desktop only. |
+| **✏** | Drawing mode. |
+| **⚙ tuning** / **explode** / **☰ menu** | Tuning panel (T), explode (E), main menu (Esc). |
 
 ### Turning a new image into your face
 
@@ -226,6 +304,10 @@ You can copy that one file anywhere and double-click it. Everything (the face, t
 
 **You become you.** Use a different photo of yourself as the source. It's a quick way to test how recognizable your target is.
 
+**A screensaver.** Set playback to shuffle presets, hold to 3 s and the mood to swarm, then press F11.
+
+**The reveal GIF.** Use the snap mood with playback on stop. Press E right after the face forms, then save the GIF while it reassembles.
+
 **Somebody else's face, one time only.** Click the **target** image in the settings window ("change target image") to use any other face for that one run without changing the built-in target. Custom targets always use a flat mask.
 
 ### Drawing mode (desktop)
@@ -234,7 +316,7 @@ Click ✏, pick a color and draw. Whatever you draw rearranges into your face in
 
 ### Where your work is saved
 
-Presets you make in the app are saved automatically and survive restarts. They're stored under the key `samsara_presets` in the app's settings file (on Windows, in `%APPDATA%\samsara`). The web version stores them in the browser's local storage. To start fresh, delete that folder or clear the site's storage.
+Presets you make in the app, and everything in the tuning panel, are saved automatically and survive restarts. They're stored under the keys `samsara_presets` and `samsara_tuning` in the app's settings file (on Windows, in `%APPDATA%\samsara`). The web version stores them in the browser's local storage. To start fresh, delete that folder or clear the site's storage.
 
 ---
 
@@ -281,6 +363,8 @@ If you don't need prebuilt downloads, the single `target/release/samsara.exe` fr
 
 **Windows: `link.exe not found`** The Visual Studio C++ Build Tools are missing. See step 1.
 
+**The animation is stuck jittering, or pixels fly off and never settle.** A slider is at an extreme setting. Press **reset motion** in the tuning panel, or press `1` for classic.
+
 **First build takes forever.** That's normal: about 5 minutes the first time, then seconds.
 
 ---
@@ -290,7 +374,7 @@ If you don't need prebuilt downloads, the single `target/release/samsara.exe` fr
 1. The source and target are both cut into a grid of cells, 128×128 by default.
 2. The solver assigns every source cell to exactly one target cell. Each assignment is scored on two things: how close the colors are (weighted by the mask, so mistakes on your face cost more than mistakes on the background) and how far the cell has to travel (that's proximity importance).
 3. The fast algorithm starts from a rough guess and keeps swapping pairs of cells whenever a swap lowers the total score. The optimal algorithm solves it exactly with the Hungarian method.
-4. The animation is a particle simulation. Each cell is a particle that flies from its start position to its assigned spot, and the GPU draws it with shaders in `src/shaders/`.
+4. The animation is a particle simulation. The tuning panel sliders control its physics. Each cell is a particle that flies from its start position to its assigned spot, and the GPU draws it with shaders in `src/shaders/`.
 
 That pixel-to-spot mapping is exactly what ends up in each preset's `assignments.json`.
 
@@ -301,8 +385,9 @@ That pixel-to-spot mapping is exactly what ends up in each preset's `assignments
 | `src/main.rs` | Startup, plus the `--set-target` and `--bake-presets` commands |
 | `src/app/bake.rs` | The code behind those two commands |
 | `src/app/calculate/` | The solvers and the built-in target and mask |
-| `src/app/gui.rs` | All the buttons and windows |
-| `src/app/morph_sim.rs` | The particle animation |
+| `src/app/gui.rs` | Toolbar, reincarnation settings, drawing mode |
+| `src/app/gui/menu.rs` | Main menu, tuning panel, moods, shortcuts, autoplay |
+| `src/app/morph_sim.rs` | The particle animation, its tunable physics and the mood list |
 | `src/app/gif_recorder.rs` | GIF export |
 | `presets/` | The built-in presets |
 | `index.html`, `worker.js`, `assets/` | Web version |

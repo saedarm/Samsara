@@ -17,6 +17,8 @@ cargo run --release -- --bake-presets                       # re-solve the built
 cargo run --release                                         # open the app
 ```
 
+It opens on a main menu with a tuning panel (speed, pull, glide, flocking, chaos and eight one-click "moods"), autoplay (loop / ping-pong / shuffle), an explode button and keyboard shortcuts. Press `h` in the app for the full list.
+
 # How to use
 
 **Use the ui at the top of the window to control the animation, choose between saved transformations, and generate new ones with "reincarnate new image".** You can change the source image and target image, and choose how they are cropped to a square (tip: if both the images are faces, try making the eyes overlap). You can also change these advanced settings:

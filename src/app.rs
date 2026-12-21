@@ -277,6 +277,11 @@ impl SamsaraApp {
             false
         };
 
+        let tuning: gui::Tuning = cc
+            .storage
+            .and_then(|s| eframe::get_value(s, "samsara_tuning"))
+            .unwrap_or_default();
+
         #[cfg(target_arch = "wasm32")]
         let random_preset = (js_sys::Math::random() * (presets.len() as f64)) as usize;
 
@@ -802,7 +807,7 @@ impl SamsaraApp {
             preview_image: None,
             #[cfg(not(target_arch = "wasm32"))]
             stroke_count: 0,
-            gui: gui::GuiState::default(presets, random_preset, has_reborn_once),
+            gui: gui::GuiState::default(presets, random_preset, has_reborn_once, tuning),
             frame_count: 0,
             #[cfg(not(target_arch = "wasm32"))]
             current_drawing_id: Arc::new(AtomicU32::new(0)),

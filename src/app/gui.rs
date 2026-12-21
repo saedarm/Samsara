@@ -27,6 +27,10 @@ use std::sync::atomic::AtomicBool;
 use std::sync::atomic::Ordering;
 use uuid::Uuid;
 
+mod menu;
+pub(crate) use menu::Tuning;
+use menu::MenuState;
+
 // #[cfg(not(target_arch = "wasm32"))]
 // use std::thread as wasm_thread;
 
@@ -57,6 +61,9 @@ pub(crate) struct GuiState {
     error_message: Option<String>,
 
     has_reborn_once: bool,
+
+    pub tuning: Tuning,
+    menu: MenuState,
 }
 
 impl GuiState {
@@ -64,7 +71,9 @@ impl GuiState {
         presets: Vec<Preset>,
         current_preset: usize,
         has_reborn_once: bool,
+        tuning: Tuning,
     ) -> GuiState {
+        let menu = MenuState::new(tuning.start_on_menu);
         GuiState {
             animate: true,
             //fps_text: String::new(),
@@ -84,6 +93,8 @@ impl GuiState {
             current_preset,
             error_message: None,
             has_reborn_once,
+            tuning,
+            menu,
         }
     }
 
@@ -138,6 +149,7 @@ impl App for SamsaraApp {
     fn save(&mut self, storage: &mut dyn eframe::Storage) {
         eframe::set_value(storage, "samsara_presets", &self.gui.presets);
         eframe::set_value(storage, "has_reborn_once", &self.gui.has_reborn_once);
+        eframe::set_value(storage, "samsara_tuning", &self.gui.tuning);
     }
     fn update(&mut self, ctx: &egui::Context, frame: &mut Frame) {
         let Some(rs) = frame.wgpu_render_state() else {
@@ -218,7 +230,11 @@ impl App for SamsaraApp {
                             self.gui.animate = false;
                         }
                         Ok(true) => {
-                            for _ in 0..(60 / GIF_FRAMERATE) {
+                            self.sim.params = self.gui.tuning.sim;
+                            let steps = ((60 / GIF_FRAMERATE) as f32 * self.gui.tuning.speed)
+                                .round()
+                                .max(1.0) as u32;
+                            for _ in 0..steps {
                                 self.sim.update(&mut self.seeds, self.size.0);
                             }
 
@@ -245,7 +261,9 @@ impl App for SamsaraApp {
                         Ok(false) => { /* not ready yet */ }
                     }
                 } else {
-                    self.sim.update(&mut self.seeds, self.size.0);
+                    for _ in 0..self.steps_this_frame() {
+                        self.sim.update(&mut self.seeds, self.size.0);
+                    }
                 }
                 rs.queue
                     .write_buffer(&self.seed_buf, 0, bytemuck::cast_slice(&self.seeds));
@@ -268,8 +286,11 @@ impl App for SamsaraApp {
 
         let baseline_zoom = if is_landscape { 1.4_f32 } else { 1.0_f32 };
 
+        ctx.set_zoom_factor(baseline_zoom);
+        self.handle_shortcuts(ctx, device, &rs.queue);
+
+        if !self.gui.menu.show_menu {
         egui::TopBottomPanel::top("top").show(ctx, |ui| {
-            ui.ctx().set_zoom_factor(baseline_zoom);
             ui.allocate_ui_with_layout(
                 egui::vec2(ui.available_width(), 0.0),
                 if !mobile_layout {
@@ -496,31 +517,7 @@ impl App for SamsaraApp {
                                 };
 
                                 if button_response.clicked() {
-                                    // open file select
-                                    if let Some((ref img, ref settings)) = self.gui.saved_config {
-                                        self.gui.configuring_generation = Some((
-                                            img.clone(),
-                                            settings.clone_with_new_id(),
-                                            GuiImageCache::default(),
-                                        ));
-                                        #[cfg(target_arch = "wasm32")]
-                                        hide_icons();
-                                    } else {
-                                        prompt_image(
-                                            "choose image to reincarnate",
-                                            self,
-                                            |name: String, mut img: SourceImg, app: &mut SamsaraApp| {
-                                                img = ensure_reasonable_size(img);
-                                                app.gui.configuring_generation = Some((
-                                                    img,
-                                                    GenerationSettings::default(Uuid::new_v4(), name),
-                                                    GuiImageCache::default(),
-                                                ));
-                                                #[cfg(target_arch = "wasm32")]
-                                                hide_icons();
-                                            },
-                                        );
-                                    }
+                                    self.begin_reincarnate();
                                 }
                             });
                             ui.separator();
@@ -546,11 +543,24 @@ impl App for SamsaraApp {
                                         .ok();
                                 }
                             }
+
+                            ui.separator();
+                            if ui.button("⚙ tuning").on_hover_text("t").clicked() {
+                                self.gui.menu.show_tuning = !self.gui.menu.show_tuning;
+                            }
+                            if ui.button("explode").on_hover_text("e").clicked() {
+                                self.gui.animate = true;
+                                self.sim.explode(&mut self.seeds, self.size.0);
+                            }
+                            if ui.button("☰ menu").on_hover_text("esc").clicked() {
+                                self.gui.menu.show_menu = true;
+                            }
                         }
                     }
                 },
             );
         });
+        }
         if self.gui.configuring_generation.is_some() {
             Window::new("reincarnation settings")
                 .max_width(screen_width.min(400.0) * 0.8)
@@ -970,6 +980,12 @@ impl App for SamsaraApp {
                 self.gui.hide_error();
             }
         }
+        self.tuning_ui(ctx);
+        self.help_ui(ctx);
+        self.menu_ui(ctx, device, &rs.queue);
+        let now = ctx.input(|i| i.time);
+        self.run_autoplay(device, &rs.queue, now);
+
         egui::CentralPanel::default()
             .frame(egui::Frame::new())
             .show(ctx, |ui| {
@@ -1161,6 +1177,35 @@ impl App for SamsaraApp {
         // continuous repaint for animation
         ctx.request_repaint();
         self.frame_count += 1;
+    }
+}
+
+impl SamsaraApp {
+    /// "reincarnate new image": reopen the last image's settings if there is
+    /// one, otherwise ask for a file.
+    fn begin_reincarnate(&mut self) {
+        if let Some((ref img, ref settings)) = self.gui.saved_config {
+            self.gui.configuring_generation = Some((
+                img.clone(),
+                settings.clone_with_new_id(),
+                GuiImageCache::default(),
+            ));
+            #[cfg(target_arch = "wasm32")]
+            hide_icons();
+        } else {
+            prompt_image(
+                "choose image to reincarnate",
+                self,
+                |name: String, mut img: SourceImg, app: &mut SamsaraApp| {
+                    img = ensure_reasonable_size(img);
+                    let settings = app.gui.tuning.new_settings(name);
+                    app.gui.configuring_generation =
+                        Some((img, settings, GuiImageCache::default()));
+                    #[cfg(target_arch = "wasm32")]
+                    hide_icons();
+                },
+            );
+        }
     }
 }
 
