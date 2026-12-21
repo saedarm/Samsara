@@ -1,12 +1,25 @@
-[(try it here)](https://obamify.com/)
-# obamify
-revolutionary new technology that turns any image into obama
+# samsara
+revolutionary new technology that reincarnates any image as sam
 
 ![example](example.gif)
 
+samsara rearranges the pixels of any image until they form a face, then animates every pixel flying into place. No new colors are added; it only moves the ones that are already there. It's a fork of [obamify](https://github.com/Spu7Nix/obamify) by Spu7Nix, with a different face.
+
+**Full build and usage guide: [BUILD.md](BUILD.md)**
+
+# Quick start
+
+```
+git clone https://github.com/saedarm/samify
+cd samify
+cargo run --release -- --set-target path/to/your-face.jpg   # make it your face
+cargo run --release -- --bake-presets                       # re-solve the built-in presets
+cargo run --release                                         # open the app
+```
+
 # How to use
 
-**Use the ui at the top of the window to control the animation, choose between saved transformations, and generate new ones.** You can change the source image and target image, and choose how they are cropped to a square (tip: if both the images are faces, try making the eyes overlap). You can also change these advanced settings:
+**Use the ui at the top of the window to control the animation, choose between saved transformations, and generate new ones with "reincarnate new image".** You can change the source image and target image, and choose how they are cropped to a square (tip: if both the images are faces, try making the eyes overlap). You can also change these advanced settings:
 | Setting               | Description                                                                                     |
 |-----------------------|-------------------------------------------------------------------------------------------------|
 | resolution            | How many cells the images will be divided into. Higher resolution will capture more high frequency details. |
@@ -15,9 +28,6 @@ revolutionary new technology that turns any image into obama
 
 # Installations
 
-Install the latest version in [releases](https://github.com/Spu7Nix/obamify/releases). Unzip and run the .exe file inside!
-**Note for macOS users:**
-Run 'xattr -C <path/to/app.app>' in your terminal to remove the damaged app warning. 
 ### Building from source
 
 1. Install [Rust](https://www.rust-lang.org/tools/install)
@@ -35,4 +45,8 @@ Please open an issue or a pull request if you have any suggestions or find any b
 
 # How it works
 
-magic
+magic (or see the last section of [BUILD.md](BUILD.md))
+
+# Credits
+
+Original project: [obamify](https://github.com/Spu7Nix/obamify) by [Spu7Nix](https://spu7nix.net).

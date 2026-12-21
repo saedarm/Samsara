@@ -6,6 +6,31 @@
 fn main() -> eframe::Result {
     env_logger::init(); // Log to stderr (if you run with `RUST_LOG=debug`).
 
+    // Command-line tools (no window):
+    //   samsara --set-target <photo> [--flat]   make <photo> the built-in target face
+    //   samsara --bake-presets [dir]            re-solve presets against the current target
+    let args: Vec<String> = std::env::args().collect();
+    if args.get(1).map(String::as_str) == Some("--set-target") {
+        let Some(photo) = args.get(2) else {
+            eprintln!("usage: samsara --set-target <photo> [--flat]");
+            std::process::exit(1);
+        };
+        let flat = args.iter().any(|a| a == "--flat");
+        if let Err(e) = samsara::set_target(std::path::Path::new(photo), flat) {
+            eprintln!("set-target failed: {e}");
+            std::process::exit(1);
+        }
+        return Ok(());
+    }
+    if args.get(1).map(String::as_str) == Some("--bake-presets") {
+        let dir = args.get(2).map(String::as_str).unwrap_or("presets");
+        if let Err(e) = samsara::bake_presets(std::path::Path::new(dir)) {
+            eprintln!("bake failed: {e}");
+            std::process::exit(1);
+        }
+        return Ok(());
+    }
+
     let native_options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_inner_size([1024.0, 1024.0])
@@ -18,9 +43,9 @@ fn main() -> eframe::Result {
         ..Default::default()
     };
     eframe::run_native(
-        "obamify",
+        "samsara",
         native_options,
-        Box::new(|cc| Ok(Box::new(obamify::ObamifyApp::new(cc)))),
+        Box::new(|cc| Ok(Box::new(samsara::SamsaraApp::new(cc)))),
     )
 }
 
@@ -30,7 +55,7 @@ fn start_app() {
     use eframe::wasm_bindgen::JsCast as _;
     std::panic::set_hook(Box::new(console_error_panic_hook::hook));
 
-    //web_sys::console::log_1(&"Starting obamify...".into());
+    //web_sys::console::log_1(&"Starting samsara...".into());
 
     // Redirect `log` message to `console.log` and friends:
     eframe::WebLogger::init(log::LevelFilter::Warn).ok();
@@ -79,7 +104,7 @@ fn start_app() {
             .start(
                 canvas,
                 web_options,
-                Box::new(|cc| Ok(Box::new(obamify::ObamifyApp::new(cc)))),
+                Box::new(|cc| Ok(Box::new(samsara::SamsaraApp::new(cc)))),
             )
             .await;
 
@@ -119,7 +144,7 @@ pub fn main() {
         .dyn_ref::<web_sys::DedicatedWorkerGlobalScope>()
         .is_some()
     {
-        obamify::worker_entry(); // <- your existing function that sets onmessage, etc.
+        samsara::worker_entry(); // <- your existing function that sets onmessage, etc.
         return;
     }
 

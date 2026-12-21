@@ -1,8 +1,12 @@
+#[cfg(not(target_arch = "wasm32"))]
+mod bake;
 mod calculate;
 mod gif_recorder;
 mod gui;
 mod morph_sim;
 mod preset;
+#[cfg(not(target_arch = "wasm32"))]
+pub use bake::{bake_presets, set_target};
 
 #[cfg(target_arch = "wasm32")]
 pub use crate::app::calculate::worker::worker_entry;
@@ -77,7 +81,7 @@ use wasm_bindgen::{JsCast, JsValue};
 #[cfg(target_arch = "wasm32")]
 use web_sys::{Worker, WorkerOptions, WorkerType, js_sys};
 
-pub struct ObamifyApp {
+pub struct SamsaraApp {
     //prev_frame_time: std::time::Instant,
     // UI state
     size: (u32, u32),
@@ -165,7 +169,7 @@ pub struct ObamifyApp {
     reverse: bool,
 }
 
-impl ObamifyApp {
+impl SamsaraApp {
     fn apply_sim_init(
         &mut self,
         device: &wgpu::Device,
@@ -262,13 +266,13 @@ impl ObamifyApp {
 
         // get all folders in ../presets
         let presets: Vec<Preset> = if let Some(storage) = cc.storage {
-            eframe::get_value(storage, "presets").unwrap_or(get_presets())
+            eframe::get_value(storage, "samsara_presets").unwrap_or(get_presets())
         } else {
             get_presets()
         };
 
-        let has_obamified_once = if let Some(storage) = cc.storage {
-            eframe::get_value::<bool>(storage, "has_obamified_once").unwrap_or(false)
+        let has_reborn_once = if let Some(storage) = cc.storage {
+            eframe::get_value::<bool>(storage, "has_reborn_once").unwrap_or(false)
         } else {
             false
         };
@@ -798,7 +802,7 @@ impl ObamifyApp {
             preview_image: None,
             #[cfg(not(target_arch = "wasm32"))]
             stroke_count: 0,
-            gui: gui::GuiState::default(presets, random_preset, has_obamified_once),
+            gui: gui::GuiState::default(presets, random_preset, has_reborn_once),
             frame_count: 0,
             #[cfg(not(target_arch = "wasm32"))]
             current_drawing_id: Arc::new(AtomicU32::new(0)),
@@ -845,12 +849,12 @@ impl ObamifyApp {
             .and_then(|v| v.as_string())
             .and_then(|url| url.rsplit('/').next().map(|s| format!("./{}", s)))
             .unwrap_or_else(|| {
-                // Fallback: parse from Error stack trace to find obamify-{hash}.js
+                // Fallback: parse from Error stack trace to find samsara-{hash}.js
                 let error = js_sys::Error::new("stack trace");
                 if let Ok(stack_val) = js_sys::Reflect::get(&error, &JsValue::from_str("stack")) {
                     if let Some(stack) = stack_val.as_string() {
-                        // Look for obamify-{hash}.js in the stack
-                        if let Some(start) = stack.find("obamify-") {
+                        // Look for samsara-{hash}.js in the stack
+                        if let Some(start) = stack.find("samsara-") {
                             let rest = &stack[start..];
                             if let Some(end) = rest.find(".js") {
                                 let filename = &rest[..end + 3];
@@ -860,7 +864,7 @@ impl ObamifyApp {
                     }
                 }
 
-                String::from("./obamify.js")
+                String::from("./samsara.js")
             });
 
             // Use worker.js and pass the script name as a query parameter
