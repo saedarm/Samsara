@@ -1,6 +1,6 @@
 # samsara build and usage guide
 
-samsara takes any image and rearranges its pixels until they form your face. It never adds new colors. It only moves the pixels that are already in the image, then animates each one flying to its new spot. It is a fork of [obamify](https://github.com/Spu7Nix/obamify) by Spu7Nix, with Obama swapped out for whoever's photo you put in.
+samsara takes any image and rearranges its pixels until they form your face. It never adds new colors. It only moves the pixels that are already in the image, then animates each one flying to its new spot. It is a fork of [obamify](https://github.com/Spu7Nix/obamify) by Spu7Nix, rebuilt around Sam's face. Section 2 shows how to swap in a different one.
 
 This guide covers:
 
@@ -57,6 +57,8 @@ Run every command in this guide from the repo root, which is the folder with `Ca
 
 ## 2. Put your face in it
 
+The repo ships with Sam's face already set as the target, with a mask hand-fitted to his head. Use this section to swap in someone else, or a better photo.
+
 The "built-in target" is the face every image turns into. It lives in two files that get compiled into the program:
 
 | File | What it is |
@@ -91,12 +93,14 @@ The `--` in the command matters. Everything before it goes to cargo, and everyth
 The result is only as good as the photo. What works best:
 
 - **Face the camera straight on**, with your head roughly centered. The crop is taken from the center, so an off-center face gets cut off.
-- **Your head should fill about 60–70% of the frame.** Shoulders at the bottom edge is ideal. The original Obama photo is a good reference: head and top of shoulders, nothing else.
+- **Your head should fill about 60–70% of the frame.** Shoulders at the bottom edge is ideal. The current target, `src/app/calculate/target256.png`, is a good reference: head and top of shoulders, nothing else.
 - **A plain background, even lighting and high contrast.** Strong darks (hair, eyes, eyebrows) and strong lights (teeth, forehead) give the algorithm features to aim for. A flat, washed-out photo comes out as mush.
-- **Smiling helps.** Teeth are one of the most recognizable bright spots, and that's half of why the Obama version reads so well.
+- **Strong expressions read well.** Teeth, raised eyebrows and a scrunched forehead all give the algorithm sharp features to aim for.
 - **No sunglasses or hats.**
 
 If your photo isn't square, crop it yourself first so your face sits where you want it. Paint, Photos or anything similar works.
+
+`--set-target` always writes a fresh mask. If the current mask was hand-painted, that replaces it.
 
 ### Mask options
 
@@ -128,7 +132,7 @@ presets/cat/
 └── output.png         what the finished face looks like (for reference)
 ```
 
-`assignments.json` is the important one, and it was solved against Obama. Until you re-solve it, the cat still turns into Obama even after you change the target. Re-solve every preset with:
+`assignments.json` is the important one. It was solved against whichever face was the target when the preset was baked, so if you change the target without re-solving, the cat still turns into the old face. Re-solve every preset with:
 
 ```
 cargo run --release -- --bake-presets
@@ -231,7 +235,7 @@ Open it with **T**, the **⚙ tuning** button in the toolbar, or from the menu. 
 
 | # | Mood | What it looks like |
 |---|---|---|
-| 1 | classic | The original obamify motion |
+| 1 | classic | The original motion |
 | 2 | slow-mo | The same motion at about half speed |
 | 3 | warp | Triple speed |
 | 4 | snap | Pixels yank straight into place, done in about 8 seconds |
@@ -351,7 +355,7 @@ If you don't need prebuilt downloads, the single `target/release/samsara.exe` fr
 
 ## 8. Troubleshooting
 
-**The presets still turn into Obama.** You changed the target but didn't re-bake, or you re-baked but didn't rebuild. Run `--bake-presets`, then `cargo run --release`. If it's still Obama, the app may be loading old saved presets. Clear them as described under "Where your work is saved."
+**The presets still turn into the old face.** You changed the target but didn't re-bake, or you re-baked but didn't rebuild. Run `--bake-presets`, then `cargo run --release`. If it's still the old face, the app may be loading old saved presets. Clear them as described under "Where your work is saved."
 
 **My face comes out as mush.** The photo needs more contrast, or the mask is covering the wrong area. Try a better-lit photo, line up the eyes in the overlap preview, or hand-paint the mask.
 

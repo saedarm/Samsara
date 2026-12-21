@@ -102,7 +102,7 @@ pub struct CellBody {
 const VELOCITY_SANITY_LIMIT: f32 = 1000.0;
 
 /// Live-tunable physics for the morph animation. The defaults are the
-/// original hard-coded values, so "classic" looks exactly like obamify.
+/// original hard-coded values, so "classic" looks exactly like the original.
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 #[serde(default)]
 pub struct SimParams {
@@ -502,7 +502,7 @@ const D: SimParams = SimParams {
 };
 
 pub const MOODS: &[Mood] = &[
-    Mood { name: "classic", blurb: "the original obamify feel", speed: 1.0, params: D },
+    Mood { name: "classic", blurb: "the original motion", speed: 1.0, params: D },
     Mood { name: "slow-mo", blurb: "same motion at half speed", speed: 0.45, params: D },
     Mood { name: "warp", blurb: "triple speed", speed: 3.0, params: D },
     Mood {
